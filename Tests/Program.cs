@@ -1,4 +1,5 @@
 using CryptoLibrary;
+Pkcs7PaddingTests.Run();
 
 (string Key, string Plaintext, string Ciphertext)[] vectors =
 [
