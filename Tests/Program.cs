@@ -3,6 +3,7 @@ using CryptoLibrary;
 Pkcs7PaddingTests.Run();
 CbcModeTests.Run();
 CipherFactoryTests.Run();
+EncryptedFileFormatTests.Run();
 
 (string Key, string Plaintext, string Ciphertext)[] vectors =
 [
