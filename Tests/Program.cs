@@ -4,6 +4,7 @@ Pkcs7PaddingTests.Run();
 CbcModeTests.Run();
 CipherFactoryTests.Run();
 EncryptedFileFormatTests.Run();
+FileIntegrityTests.Run();
 
 (string Key, string Plaintext, string Ciphertext)[] vectors =
 [
