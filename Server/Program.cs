@@ -1,4 +1,6 @@
+
 using System.Net;
+using Server.Data;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -7,11 +9,23 @@ builder.WebHost.ConfigureKestrel(options =>
 {
     options.Listen(IPAddress.Loopback, 5080);
 
-    // 16 МиБ исходных данных + заголовок, дополнение и тег HMAC.
+    // Максимальный размер зашифрованного контейнера.
     options.Limits.MaxRequestBodySize = 16 * 1024 * 1024 + 70;
 });
 
+// Каталог для хранения данных.
+string dataRoot = Path.GetFullPath(Path.Combine(
+    builder.Environment.ContentRootPath, "..", "data"));
+
+var database = new StorageDatabase(dataRoot);
+database.Initialize();
+
+builder.Services.AddSingleton(database);
+builder.Services.AddSingleton<UserRepository>();
+
 var app = builder.Build();
 
-// Маршруты регистрации, входа и работы с файлами добавим отдельно.
+app.Logger.LogInformation(
+    "База данных: {DatabasePath}", database.DatabasePath);
+
 await app.RunAsync();
