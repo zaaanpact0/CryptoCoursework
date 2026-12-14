@@ -20,6 +20,8 @@ database.Initialize();
 builder.Services.AddSingleton(database);
 builder.Services.AddSingleton<UserRepository>();
 builder.Services.AddSingleton<TokenService>();
+builder.Services.AddSingleton<FileRepository>();
+builder.Services.AddSingleton<FileStorageService>();
 
 var app = builder.Build();
 
@@ -30,7 +32,10 @@ app.UseExceptionHandler(errorApp => errorApp.Run(async context =>
         .ExecuteAsync(context);
 }));
 
+// Восстанавливаем хранилище до начала обработки HTTP-запросов.
+app.Services.GetRequiredService<FileStorageService>().Recover();
 AuthEndpoints.Map(app);
+FileEndpoints.Map(app);
 
 app.Logger.LogInformation("База данных: {DatabasePath}", database.DatabasePath);
 await app.RunAsync();

@@ -8,6 +8,7 @@ FileIntegrityTests.Run();
 FileEncryptionServiceTests.Run();
 PasswordHasherTests.Run();
 TokenServiceTests.Run();
+FileStorageServiceTests.Run();
 
 (string Key, string Plaintext, string Ciphertext)[] vectors =
 [

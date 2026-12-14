@@ -35,6 +35,13 @@ public sealed class StorageDatabase
                 PasswordHash BLOB NOT NULL,
                 Iterations INTEGER NOT NULL
             );
+            CREATE TABLE IF NOT EXISTS Files (
+                Id TEXT NOT NULL PRIMARY KEY,
+                OwnerId TEXT NOT NULL REFERENCES Users(Id),
+                Name TEXT NOT NULL,
+                Size INTEGER NOT NULL CHECK (Size >= 70 AND Size <= 16777286)
+            );
+            CREATE INDEX IF NOT EXISTS IX_Files_OwnerId ON Files(OwnerId);
             """;
         command.ExecuteNonQuery();
     }
