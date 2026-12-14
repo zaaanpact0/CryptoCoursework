@@ -1,31 +1,36 @@
-
 using System.Net;
 using Server.Data;
+using Server.Endpoints;
+using Server.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Сервер доступен только на локальном компьютере.
+// Учебный сервер принимает запросы только на локальном компьютере.
 builder.WebHost.ConfigureKestrel(options =>
 {
     options.Listen(IPAddress.Loopback, 5080);
-
-    // Максимальный размер зашифрованного контейнера.
     options.Limits.MaxRequestBodySize = 16 * 1024 * 1024 + 70;
 });
 
-// Каталог для хранения данных.
 string dataRoot = Path.GetFullPath(Path.Combine(
     builder.Environment.ContentRootPath, "..", "data"));
-
 var database = new StorageDatabase(dataRoot);
 database.Initialize();
 
 builder.Services.AddSingleton(database);
 builder.Services.AddSingleton<UserRepository>();
+builder.Services.AddSingleton<TokenService>();
 
 var app = builder.Build();
 
-app.Logger.LogInformation(
-    "База данных: {DatabasePath}", database.DatabasePath);
+// Не возвращаем клиенту детали внутренних ошибок базы или файловой системы.
+app.UseExceptionHandler(errorApp => errorApp.Run(async context =>
+{
+    await Results.Json(new { error = "Внутренняя ошибка сервера." }, statusCode: 500)
+        .ExecuteAsync(context);
+}));
 
+AuthEndpoints.Map(app);
+
+app.Logger.LogInformation("База данных: {DatabasePath}", database.DatabasePath);
 await app.RunAsync();
