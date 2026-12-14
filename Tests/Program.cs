@@ -5,6 +5,7 @@ CbcModeTests.Run();
 CipherFactoryTests.Run();
 EncryptedFileFormatTests.Run();
 FileIntegrityTests.Run();
+FileEncryptionServiceTests.Run();
 
 (string Key, string Plaintext, string Ciphertext)[] vectors =
 [
