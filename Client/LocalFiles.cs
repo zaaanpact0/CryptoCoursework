@@ -22,4 +22,28 @@ internal static partial class LocalFiles
         }
         return output.ToArray();
     }
+    // Записываем только полностью проверенный открытый текст.
+    public static async Task WriteAsync(string path, byte[] data, bool overwrite, CancellationToken ct)
+    {
+        string full = Path.GetFullPath(path);
+        string directory = Path.GetDirectoryName(full) ?? throw new IOException("Некорректный путь.");
+        string temporary = Path.Combine(directory, "." + Guid.NewGuid().ToString("N") + ".part");
+        bool created = false;
+        try
+        {
+            await using (var stream = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None, 81920, FileOptions.Asynchronous))
+            {
+                created = true;
+                await stream.WriteAsync(data.AsMemory(), ct);
+                await stream.FlushAsync(ct);
+            }
+            ct.ThrowIfCancellationRequested();
+            File.Move(temporary, full, overwrite);
+            created = false;
+        }
+        finally
+        {
+            if (created) { try { File.Delete(temporary); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
+        }
+    }
 }

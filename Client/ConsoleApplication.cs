@@ -23,10 +23,11 @@ public sealed partial class ConsoleApplication
                 }
                 else
                 {
-                    Console.WriteLine("\n1. Загрузить файл\n5. Выход из аккаунта\n0. Завершение работы");
+                    Console.WriteLine("\n1. Загрузить файл\n2. Скачать файл\n5. Выход из аккаунта\n0. Завершение работы");
                     string choice = (await ConsoleInput.ReadAsync("Выбор: ", ct)).Trim();
                     if (choice == "0") return;
                     if (choice == "1") await UploadAsync(api, ct);
+                    else if (choice == "2") await DownloadAsync(api, ct);
                     else if (choice == "5") api.Logout();
                     else Console.WriteLine("Неизвестный пункт меню.");
                 }

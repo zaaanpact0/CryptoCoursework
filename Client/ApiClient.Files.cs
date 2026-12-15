@@ -15,4 +15,10 @@ public sealed partial class ApiClient
         return SendJsonAsync<RemoteFile>(HttpMethod.Post, "api/files?name=" + Uri.EscapeDataString(name),
             content, HttpStatusCode.Created, true, ct);
     }
+    public Task<RemoteFile[]> ListAsync(CancellationToken ct) =>
+        SendJsonAsync<RemoteFile[]>(HttpMethod.Get, "api/files", null, HttpStatusCode.OK, true, ct);
+
+    public Task<byte[]> DownloadAsync(string id, CancellationToken ct) =>
+        SendAsync(HttpMethod.Get, "api/files/" + Uri.EscapeDataString(id), null,
+            HttpStatusCode.OK, true, EncryptedFileFormat.MaxContainerSize, ct);
 }
