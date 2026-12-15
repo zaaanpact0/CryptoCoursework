@@ -21,4 +21,7 @@ public sealed partial class ApiClient
     public Task<byte[]> DownloadAsync(string id, CancellationToken ct) =>
         SendAsync(HttpMethod.Get, "api/files/" + Uri.EscapeDataString(id), null,
             HttpStatusCode.OK, true, EncryptedFileFormat.MaxContainerSize, ct);
+    public async Task DeleteAsync(string id, CancellationToken ct) =>
+        _ = await SendAsync(HttpMethod.Delete, "api/files/" + Uri.EscapeDataString(id), null,
+            HttpStatusCode.NoContent, true, 0, ct);
 }

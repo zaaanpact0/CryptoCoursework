@@ -23,11 +23,13 @@ public sealed partial class ConsoleApplication
                 }
                 else
                 {
-                    Console.WriteLine("\n1. Загрузить файл\n2. Скачать файл\n5. Выход из аккаунта\n0. Завершение работы");
+                    Console.WriteLine("\n1. Загрузить файл\n2. Скачать файл\n3. Список файлов\n4. Удалить файл\n5. Выход из аккаунта\n0. Завершение работы");
                     string choice = (await ConsoleInput.ReadAsync("Выбор: ", ct)).Trim();
                     if (choice == "0") return;
                     if (choice == "1") await UploadAsync(api, ct);
                     else if (choice == "2") await DownloadAsync(api, ct);
+                    else if (choice == "3") ShowFiles(await api.ListAsync(ct));
+                    else if (choice == "4") await DeleteAsync(api, ct);
                     else if (choice == "5") api.Logout();
                     else Console.WriteLine("Неизвестный пункт меню.");
                 }
@@ -36,6 +38,7 @@ public sealed partial class ConsoleApplication
             catch (OperationCanceledException) when (ct.IsCancellationRequested) { return; }
             catch (OperationCanceledException) { Console.WriteLine("Превышено время ожидания ответа."); }
             catch (ApiException ex) { Console.WriteLine(ex.Message); }
+            catch (InvalidDataException ex) { Console.WriteLine(ex.Message); }
             catch (HttpRequestException) { Console.WriteLine("Не удалось связаться с сервером."); }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or CryptographicException or JsonException or NotSupportedException)
             { Console.WriteLine("Операция не выполнена: проверьте данные, путь, ключ и доступ к файлу."); }

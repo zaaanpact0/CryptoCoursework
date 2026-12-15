@@ -17,7 +17,7 @@ public sealed partial class ApiClient : IDisposable
     public void Dispose() => _http.Dispose();
 
     private async Task<T> SendJsonAsync<T>(HttpMethod method, string path, HttpContent? content,
-        HttpStatusCode expected, bool authenticated, CancellationToken ct)
+        HttpStatusCode expected, bool authenticated, CancellationToken ct) where T : class
     {
         byte[] bytes = await SendAsync(method, path, content, expected, authenticated, MaxJsonSize, ct);
         return JsonSerializer.Deserialize<T>(bytes, JsonOptions) ?? throw new InvalidDataException("Пустой ответ сервера.");

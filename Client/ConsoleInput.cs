@@ -4,16 +4,12 @@ namespace Client;
 
 internal static class ConsoleInput
 {
-    public static async Task<string> ReadAsync(string prompt, CancellationToken ct)
-    {
-        Console.Write(prompt);
-        return await Console.In.ReadLineAsync(ct) ?? throw new EndOfStreamException();
-    }
+    public static Task<string> ReadAsync(string prompt, CancellationToken ct) => ReadCoreAsync(prompt, false, ct);
+    public static Task<string> SecretAsync(string prompt, CancellationToken ct) => ReadCoreAsync(prompt, true, ct);
 
-    public static async Task<string> SecretAsync(string prompt, CancellationToken ct)
+    private static async Task<string> ReadCoreAsync(string prompt, bool secret, CancellationToken ct)
     {
         Console.Write(prompt);
-        // Поддерживаем перенаправленный ввод для автоматических локальных проверок.
         if (Console.IsInputRedirected)
             return await Console.In.ReadLineAsync(ct) ?? throw new EndOfStreamException();
         var text = new StringBuilder();
@@ -23,8 +19,13 @@ internal static class ConsoleInput
             if (!Console.KeyAvailable) { await Task.Delay(30, ct); continue; }
             var key = Console.ReadKey(intercept: true);
             if (key.Key == ConsoleKey.Enter) { Console.WriteLine(); return text.ToString(); }
-            if (key.Key == ConsoleKey.Backspace) { if (text.Length > 0) text.Length--; }
-            else if (!char.IsControl(key.KeyChar)) text.Append(key.KeyChar);
+            if (key.Key == ConsoleKey.D && key.Modifiers.HasFlag(ConsoleModifiers.Control) && text.Length == 0)
+                throw new EndOfStreamException();
+            if (key.Key == ConsoleKey.Backspace)
+            {
+                if (text.Length > 0) { text.Length--; if (!secret) Console.Write("\b \b"); }
+            }
+            else if (!char.IsControl(key.KeyChar)) { text.Append(key.KeyChar); if (!secret) Console.Write(key.KeyChar); }
         }
     }
 
